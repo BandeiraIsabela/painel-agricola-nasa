@@ -1,0 +1,111 @@
+/* Visual do Painel do Agricultor (carregado pelo app.py) */
+:root {
+  --verde: #2E7D32;
+  --verde-escuro: #1B5E20;
+  --borda: #DCE4D9;
+  --texto: #1F2A1F;
+  --suave: #5E6B5E;
+  --fundo-card: #FFFFFF;
+}
+
+.block-container { padding-top: 1.4rem; padding-bottom: 2.5rem; max-width: 1440px; }
+header[data-testid="stHeader"] { background: transparent; }
+
+/* ---------- Cabeçalho ---------- */
+.hero {
+  background: linear-gradient(115deg, #17451A 0%, #2E7D32 55%, #5C8F2E 100%);
+  color: #fff; border-radius: 14px; padding: 22px 28px; margin-bottom: 14px;
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 18px; flex-wrap: wrap;
+  box-shadow: 0 6px 18px rgba(27, 94, 32, .18);
+}
+.hero .rotulo { text-transform: uppercase; letter-spacing: .14em; font-size: .7rem; font-weight: 700; opacity: .8; }
+.hero h1 { color: #fff; font-size: 1.85rem; font-weight: 700; margin: 4px 0 4px; padding: 0; line-height: 1.2; }
+.hero p { margin: 0; font-size: .95rem; opacity: .92; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+  background: rgba(255, 255, 255, .13); border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px; padding: 5px 12px; font-size: .8rem; font-weight: 500; white-space: nowrap;
+}
+
+/* ---------- Avisos ---------- */
+.aviso { border-left: 4px solid; border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; font-size: .9rem; }
+.aviso.alerta { border-color: #E07B2E; background: #FFF4EA; }
+.aviso.neutro { border-color: #4A7FB5; background: #EEF4FA; }
+
+/* ---------- Títulos de seção ---------- */
+.secao {
+  font-size: .74rem; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--suave); font-weight: 700; margin: 2px 0 8px;
+}
+.subtitulo { font-size: 1.05rem; font-weight: 650; margin: 4px 0 10px; }
+
+/* ---------- Indicadores ---------- */
+div[data-testid="stMetric"] { background: var(--fundo-card); }
+div[data-testid="stMetricValue"] { font-size: 1.4rem; font-weight: 650; }
+div[data-testid="stMetricLabel"] p { font-size: .82rem; color: var(--suave); }
+
+/* ---------- Cards de cultura ---------- */
+.cultura {
+  background: var(--fundo-card); border: 1px solid var(--borda); border-radius: 10px;
+  padding: 12px 14px; margin-bottom: 9px;
+}
+.cultura-topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cultura-nome { font-weight: 650; font-size: 1rem; }
+.selo { font-size: .72rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.selo.otima { background: #E5F3E8; color: #1E7B34; }
+.selo.boa { background: #FFF4D2; color: #8A6300; }
+.selo.evitar { background: #FCE9E7; color: #B3261E; }
+.barra { height: 6px; background: #EDF1EB; border-radius: 99px; margin: 9px 0 7px; overflow: hidden; }
+.barra > div { height: 100%; border-radius: 99px; }
+.cultura-info { color: var(--suave); font-size: .84rem; line-height: 1.35; }
+.cultura-ciclo { font-size: .74rem; font-weight: 600; color: #4E6B4E; margin-bottom: 3px; }
+.tags { margin-top: 7px; display: flex; gap: 6px; flex-wrap: wrap; }
+.tag {
+  font-size: .72rem; border: 1px solid var(--borda); border-radius: 6px;
+  padding: 2px 8px; color: #3B483B; background: #F6F9F5;
+}
+
+/* ---------- Calendário ---------- */
+.calendario { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin: 6px 0 16px; }
+@media (max-width: 1100px) { .calendario { grid-template-columns: repeat(6, 1fr); } }
+.mes { border: 1.5px solid; border-radius: 9px; padding: 8px 4px; text-align: center; background: #fff; }
+.mes-nome { font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+.mes-valor { font-size: .86rem; font-weight: 650; margin-top: 2px; }
+.mes-valor small { display: block; font-weight: 500; color: var(--suave); font-size: .72rem; }
+
+/* ---------- Legenda do mapa ---------- */
+.legenda { display: flex; gap: 14px; font-size: .8rem; color: var(--suave); margin-top: 6px; flex-wrap: wrap; }
+.legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+/* ---------- Barra lateral ---------- */
+.marca { display: flex; align-items: center; gap: 10px; margin: -6px 0 6px; }
+.marca-icone {
+  width: 38px; height: 38px; border-radius: 10px; background: var(--verde); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+}
+.marca-nome { font-weight: 700; font-size: 1.05rem; line-height: 1.1; }
+.marca-sub { font-size: .76rem; color: var(--suave); }
+section[data-testid="stSidebar"] { border-right: 1px solid var(--borda); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 640px) {
+  .block-container { padding-left: 1rem; padding-right: 1rem; padding-top: 3.2rem; }
+  .hero { padding: 16px 18px; border-radius: 12px; }
+  .hero h1 { font-size: 1.4rem; }
+  .hero p { font-size: .88rem; }
+  .chip { font-size: .74rem; padding: 4px 10px; }
+  .calendario { grid-template-columns: repeat(4, 1fr); }
+  /* indicadores em 2 colunas, em vez de 6 cartões empilhados */
+  .st-key-kpis [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: .5rem !important; }
+  .st-key-kpis [data-testid="stColumn"] {
+    min-width: calc(50% - .25rem) !important; flex: 1 1 calc(50% - .25rem) !important; width: calc(50% - .25rem) !important;
+  }
+  div[data-testid="stMetricValue"] { font-size: 1.2rem; }
+  .rodape { flex-direction: column; }
+}
+
+/* ---------- Rodapé ---------- */
+.rodape {
+  border-top: 1px solid var(--borda); margin-top: 28px; padding-top: 12px;
+  font-size: .78rem; color: var(--suave); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}

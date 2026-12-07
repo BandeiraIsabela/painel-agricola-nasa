@@ -1,0 +1,7 @@
+# CSVs oficiais do ZARC (~1 GB) — baixados por preparar_zarc.py
+dados_brutos/
+__pycache__/
+.venv/
+.claude/
+# propriedades salvas pelo usuário (ficam só neste computador)
+dados/minhas_propriedades.json
