@@ -63,7 +63,7 @@ O layout se ajusta ao **celular**: indicadores em 2 colunas e calendário em 4.
 
 **Opção A, com Git:**
 ```bash
-git clone https://github.com/SEU-USUARIO/painel-agricola-nasa.git
+git clone https://github.com/BandeiraIsabela/painel-agricola-nasa.git
 cd painel-agricola-nasa
 ```
 
