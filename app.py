@@ -7,6 +7,7 @@ import math
 import re
 from html import escape
 from pathlib import Path
+from urllib.parse import urlencode
 
 import folium
 import pandas as pd
@@ -17,8 +18,10 @@ from streamlit_folium import st_folium
 import economia
 import fertilidade
 import ibge
+import privacidade
 import propriedades
 import satelite
+import seguranca
 import solo as solos
 import tempo
 import zarc
@@ -106,20 +109,22 @@ if "ponto" not in st.session_state:
     st.session_state.nome_local = "Brasília - DF"
     st.session_state.propriedade = None
     # link compartilhado: ?lat=..&lon=..&mes=..&nome=..
+    # tudo que vem do link é validado: coordenada dentro do globo, nome sem código/links, mês de 1 a 12
     q = st.query_params
     try:
         if "lat" in q and "lon" in q:
-            st.session_state.ponto = (float(q["lat"]), float(q["lon"]))
-            st.session_state.nome_local = q.get("nome", f"Ponto {float(q['lat']):.2f}, {float(q['lon']):.2f}")
+            st.session_state.ponto = seguranca.coordenada(q["lat"], q["lon"])
+            st.session_state.nome_local = (seguranca.texto_seguro(q.get("nome", ""))
+                                           or f"Ponto {st.session_state.ponto[0]:.2f}, {st.session_state.ponto[1]:.2f}")
         if "mes" in q and 1 <= int(q["mes"]) <= 12:
             st.session_state.mes = int(q["mes"]) - 1
-    except ValueError:
+    except (ValueError, TypeError):
         pass
 
 
 def mudar_local(lat_, lon_, nome):
-    st.session_state.ponto = (lat_, lon_)
-    st.session_state.nome_local = nome
+    st.session_state.ponto = seguranca.coordenada(lat_, lon_)
+    st.session_state.nome_local = seguranca.texto_seguro(nome) or f"Ponto {lat_:.2f}, {lon_:.2f}"
     st.session_state.propriedade = None  # local novo: apaga o contorno antigo
     st.session_state.analise_solo = None  # e a análise de solo da propriedade antiga
 
@@ -127,12 +132,25 @@ def mudar_local(lat_, lon_, nome):
 def abrir_salva():
     """Callback do seletor 'Minhas propriedades'."""
     nome = st.session_state.get("abrir")
-    p = propriedades.carregar().get(nome) if nome else None
+    p = st.session_state.get("salvas_aparelho", {}).get(nome) if nome else None
     if p:
-        st.session_state.ponto = tuple(p["ponto"])
-        st.session_state.nome_local = p["nome_local"]
-        st.session_state.propriedade = [tuple(x) for x in p["contorno"]] if p.get("contorno") else None
-        st.session_state.analise_solo = p.get("analise_solo")
+        # o que vem do navegador é conferido antes de usar (pode estar corrompido ou ter sido alterado)
+        try:
+            ponto = seguranca.coordenada(*p["ponto"])
+            contorno = ([seguranca.coordenada(*x) for x in p["contorno"]][:500]
+                        if p.get("contorno") else None)
+            solo_salvo = p.get("analise_solo")
+            if solo_salvo:
+                solo_salvo = solos.da_analise(float(solo_salvo["argila"]), float(solo_salvo["ph"]),
+                                              float(solo_salvo["materia_organica"])
+                                              if solo_salvo.get("materia_organica") else None)
+        except (KeyError, TypeError, ValueError):
+            st.session_state.abrir = ""
+            return
+        st.session_state.ponto = ponto
+        st.session_state.nome_local = seguranca.texto_seguro(p.get("nome_local", "")) or seguranca.texto_seguro(nome)
+        st.session_state.propriedade = contorno
+        st.session_state.analise_solo = solo_salvo
     st.session_state.abrir = ""
 
 
@@ -207,6 +225,7 @@ with st.sidebar:
     elif gps.erro:
         st.warning(ERROS_GPS.get(gps.erro, ERROS_GPS["indisponivel"]))
 
+    st.caption(f":material/lock: {privacidade.GPS_AVISO}")
     marca_gps = st.session_state.get("posicao_gps")
     if marca_gps and tuple(marca_gps[:2]) == tuple(st.session_state.ponto):
         if marca_gps[2] > 500:
@@ -218,7 +237,7 @@ with st.sidebar:
     else:
         st.caption("Ou clique no mapa para marcar o local.")
 
-    salvas = propriedades.carregar()
+    salvas = propriedades.sincronizar()  # guardadas só neste aparelho (navegador)
     if salvas:
         st.selectbox("Minhas propriedades", [""] + list(salvas), key="abrir", on_change=abrir_salva,
                      format_func=lambda x: x or "Abrir uma propriedade salva…", label_visibility="collapsed")
@@ -702,11 +721,12 @@ with col_info:
 
 # ======================= Barra lateral: salvar, compartilhar, relatório =======================
 base_url = (st.context.url or "").split("?")[0]
-parametros = {"lat": f"{lat:.4f}", "lon": f"{lon:.4f}", "mes": str(mes + 1), "nome": st.session_state.nome_local}
+# no endereço vai só a posição aproximada (~1 km), nunca o ponto exato do GPS
+parametros = {"lat": seguranca.para_link(lat), "lon": seguranca.para_link(lon), "mes": str(mes + 1),
+              "nome": seguranca.texto_seguro(st.session_state.nome_local)}
 if dict(st.query_params) != parametros:
     st.query_params.from_dict(parametros)
-link = base_url + "?" + "&".join(f"{k_}={v}" for k_, v in
-                                 {**parametros, "nome": st.session_state.nome_local.replace(" ", "+")}.items())
+link = base_url + "?" + urlencode(parametros)
 
 dados_pdf = {
     "local": st.session_state.nome_local, "mes": NOMES_MESES[mes].lower(), "tipo_ano": tipo_ano_txt,
@@ -739,12 +759,18 @@ with st.sidebar:
                        mime="application/pdf", width="stretch", on_click="ignore", type="primary")
     a1, a2 = st.columns(2)
     with a1.popover(":material/bookmark_add: Salvar", width="stretch"):
-        nome_salvar = st.text_input("Nome da propriedade", value=st.session_state.nome_local)
-        if st.button("Salvar", type="primary", width="stretch") and nome_salvar.strip():
-            propriedades.salvar(nome_salvar.strip(), st.session_state.ponto, st.session_state.nome_local,
-                                st.session_state.propriedade, st.session_state.get("analise_solo"))
-            st.toast(f"Propriedade “{nome_salvar.strip()}” salva neste computador.", icon=":material/check:")
-            st.rerun()
+        nome_salvar = st.text_input("Nome da propriedade", value=st.session_state.nome_local,
+                                    max_chars=seguranca.LIMITE_NOME)
+        st.caption(":material/lock: Fica salva só neste aparelho, no seu navegador. Ninguém mais vê.")
+        if st.button("Salvar", type="primary", width="stretch") and seguranca.texto_seguro(nome_salvar):
+            nome_ok = seguranca.texto_seguro(nome_salvar)
+            if nome_ok not in salvas and len(salvas) >= propriedades.LIMITE:
+                st.warning(f"Limite de {propriedades.LIMITE} propriedades neste aparelho. Exclua uma antes.")
+            else:
+                propriedades.salvar(nome_ok, st.session_state.ponto, st.session_state.nome_local,
+                                    st.session_state.propriedade, st.session_state.get("analise_solo"))
+                st.toast(f"Propriedade “{nome_ok}” salva neste aparelho.", icon=":material/check:")
+                st.rerun()
         if salvas:
             st.divider()
             excluir = st.selectbox("Excluir uma salva", list(salvas))
@@ -755,6 +781,15 @@ with st.sidebar:
         st.caption("Copie o link: ele abre o painel neste local e mês.")
         st.code(link, language=None, wrap_lines=True)
     st.caption(f"Coordenadas: {br(lat, 2)}, {br(lon, 2)}")
+    with st.popover(":material/shield_lock: Privacidade e seus dados", width="stretch"):
+        st.markdown(privacidade.aviso())
+        if st.button(":material/delete_forever: Apagar meus dados deste aparelho", width="stretch"):
+            propriedades.apagar_tudo()
+            for chave_ in ("posicao_gps", "analise_solo", "calagem"):
+                st.session_state.pop(chave_, None)
+            st.session_state.propriedade = None
+            st.toast("Dados apagados deste aparelho.", icon=":material/check:")
+            st.rerun()
     st.divider()
     html("<div class='secao'>Fontes de dados</div>")
     st.caption("NASA POWER · ECMWF e previsão do tempo (Open-Meteo) · NOAA · ISRIC SoilGrids · "

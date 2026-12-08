@@ -1,6 +1,6 @@
-streamlit>=1.67  # abas sob demanda (st.tabs on_change), botão de GPS (st.components.v2)
+streamlit>=1.67  # abas sob demanda (st.tabs on_change), botão de GPS e armazenamento no aparelho (st.components.v2)
 streamlit-folium>=0.20
 folium>=0.16
 pandas>=2.0
-pyarrow>=14
-requests>=2.31
+pyarrow>=14.0.1  # corrige CVE-2023-47248 (execução de código ao ler arquivos IPC)
+requests>=2.32.4  # corrige CVE-2024-35195 e CVE-2024-47081 (vazamento de credenciais .netrc)

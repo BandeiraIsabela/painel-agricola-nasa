@@ -128,7 +128,9 @@ painel-agricola-nasa/
 ├── economia.py         # custo de produção (Conab), receita, sobra e lucro
 ├── fertilidade.py      # calagem e adubação de reposição
 ├── relatorio.py        # relatório em PDF (gerado sem bibliotecas extras)
-├── propriedades.py     # propriedades salvas (dados/minhas_propriedades.json, fora do Git)
+├── propriedades.py     # propriedades salvas só no navegador de quem usa (localStorage)
+├── seguranca.py        # limpeza de textos e validação de coordenadas que vêm de links
+├── privacidade.py      # aviso de privacidade (LGPD) mostrado no painel
 ├── propriedade.py      # área, perímetro e contorno da propriedade
 ├── dados/zarc.parquet  # ZARC resumido (gerado por preparar_zarc.py)
 └── requirements.txt
@@ -175,6 +177,28 @@ painel-agricola-nasa/
 **Adubação de reposição:** devolve o que a colheita leva embora (kg de N, P₂O₅ e K₂O por tonelada, médias Embrapa/IPNI) × produtividade esperada; com teor baixo no laudo a dose de P e K sobe 50%, médio 20% e alto cai pela metade. A fórmula NPK cobre o fósforo no plantio; ureia e cloreto de potássio completam o N e o K.
 
 **Área da propriedade:** os pontos são projetados num plano local em metros e a área sai pela fórmula do laço (*shoelace*). O resultado é preciso para o tamanho de fazendas.
+
+---
+
+## 🔒 Privacidade e segurança (LGPD)
+
+O painel segue a Lei Geral de Proteção de Dados (Lei 13.709/2018) e não guarda dados pessoais no servidor.
+
+- **Aviso de privacidade** no próprio painel (botão *Privacidade e seus dados*). Ele diz quais dados são usados e para quê, onde ficam, com quem são compartilhados (incluindo a transferência internacional, art. 33), quais são os direitos do titular (art. 18) e como reclamar à ANPD.
+- **Consentimento do GPS**: a posição só é lida quando a pessoa toca em *Usar minha localização*, e o navegador pede permissão antes.
+- **Minimização**: não há cadastro, login nem cookies de rastreamento, e as estatísticas de uso do Streamlit estão desligadas. O endereço da página e os links levam a posição arredondada para 2 casas decimais (~1 km).
+- **Propriedades salvas só no aparelho** (localStorage do navegador). Ninguém mais vê, e o botão *Apagar meus dados deste aparelho* limpa tudo.
+- **Entrada validada**: nomes vindos de links passam por limpeza (sem HTML, links nem formatação), e coordenadas fora do globo são recusadas. O que vem do navegador é conferido antes de ser usado.
+- **Configuração** (`.streamlit/config.toml`): erros não mostram detalhes internos, há proteção contra XSRF, upload limitado a 1 MB e mensagens limitadas a 50 MB.
+- **Dependências** com versões mínimas que corrigem falhas conhecidas (pyarrow CVE-2023-47248; requests CVE-2024-35195 e CVE-2024-47081).
+
+**Contato do responsável:** no Streamlit Cloud, em *Manage app → Settings → Secrets*, adicione:
+
+```toml
+contato_privacidade = "seu-email-de-contato@exemplo.com"
+```
+
+Sem isso, o aviso aponta para este repositório. O e-mail fica fora do código público.
 
 ---
 

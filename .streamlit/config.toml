@@ -14,3 +14,18 @@ secondaryBackgroundColor = "#F1F5EF"
 
 [client]
 toolbarMode = "minimal"
+# Não mostra detalhes técnicos de erro para o visitante (caminhos de arquivo, trechos de código).
+# Os detalhes continuam no log: Manage app, no Streamlit Cloud.
+showErrorDetails = "none"
+
+[browser]
+# LGPD: sem estatísticas de uso enviadas pelo navegador dos visitantes
+gatherUsageStats = false
+
+[server]
+# Proteções do Streamlit, explícitas para não serem desligadas sem querer
+enableXsrfProtection = true
+enableCORS = true
+# Upload de arquivo não é usado; limite mínimo
+maxUploadSize = 1
+maxMessageSize = 50
