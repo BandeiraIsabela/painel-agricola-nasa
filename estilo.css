@@ -73,6 +73,29 @@ div[data-testid="stMetricLabel"] p { font-size: .82rem; color: var(--suave); }
 .mes-valor { font-size: .86rem; font-weight: 650; margin-top: 2px; }
 .mes-valor small { display: block; font-weight: 500; color: var(--suave); font-size: .72rem; }
 
+/* ---------- Selo de seguro (ZARC) ---------- */
+.tag.seguro-ok { background: #E5F3E8; border-color: #9FD3AC; color: #1E6B30; font-weight: 600; }
+.tag.seguro-nao { background: #FCE9E7; border-color: #EDB3AD; color: #9C2A22; font-weight: 600; }
+
+/* ---------- Plantar esta semana: um quadrado por dia ---------- */
+.dias { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 6px 0 14px; }
+@media (max-width: 1100px) { .dias { grid-template-columns: repeat(4, 1fr); } }
+.dias .mes-nome { text-transform: none; letter-spacing: 0; }
+
+/* ---------- Anos passados: uma pastilha por ano ---------- */
+.anos { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 12px; }
+.anos span {
+  color: #fff; font-size: .72rem; font-weight: 700; border-radius: 5px; padding: 3px 6px;
+  min-width: 2.1rem; text-align: center; cursor: default;
+}
+
+/* ---------- Safra e safrinha: o ano da área ---------- */
+.linha-tempo { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 4px 0 6px; }
+.linha-tempo div {
+  color: #fff; border-radius: 6px; padding: 6px 2px; text-align: center; font-size: 1rem; line-height: 1.2;
+}
+.linha-tempo b { display: block; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; }
+
 /* ---------- Legenda do mapa ---------- */
 .legenda { display: flex; gap: 14px; font-size: .8rem; color: var(--suave); margin-top: 6px; flex-wrap: wrap; }
 .legenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
@@ -95,6 +118,8 @@ section[data-testid="stSidebar"] { border-right: 1px solid var(--borda); }
   .hero p { font-size: .88rem; }
   .chip { font-size: .74rem; padding: 4px 10px; }
   .calendario { grid-template-columns: repeat(4, 1fr); }
+  .dias { grid-template-columns: repeat(3, 1fr); }
+  .linha-tempo { grid-template-columns: repeat(6, 1fr); }
   /* indicadores em 2 colunas, em vez de 6 cartões empilhados */
   .st-key-kpis [data-testid="stHorizontalBlock"] { flex-wrap: wrap !important; gap: .5rem !important; }
   .st-key-kpis [data-testid="stColumn"] {

@@ -98,12 +98,13 @@ def nota_faixa(valor, faixa):
 
 
 def nota_agua(agua, faixa):
-    """Falta de água pesa na proporção do que falta (20 de 40 mm = 0,5); excesso cai aos poucos."""
+    """Falta de água pesa na proporção do que falta (20 de 40 mm = 0,5); excesso pesa a metade disso,
+    porque solo drenado escoa o que sobra (só chuva muito acima do máximo vira problema sério)."""
     minimo, maximo = faixa
     if agua < minimo:
         return max(agua, 0) / minimo
     if agua > maximo:
-        return max(0.0, 1 - (agua - maximo) / maximo)
+        return max(0.0, 1 - (agua - maximo) / (2 * maximo))
     return 1.0
 
 
@@ -244,3 +245,70 @@ def cor(nota):
     if nota >= 60:
         return "#f2c230"
     return "#d64541"
+
+
+# ---------------------------------------------------------------------------------------------
+# Como teria sido nos anos passados
+# ---------------------------------------------------------------------------------------------
+LIMITE_GEADA_ANO = 2.0  # °C: mínima do mês a 2 m que já costuma dar geada no chão
+
+
+def testar_anos(nome, mes, historico, normal, solo=None, guardadas=None):
+    """Nota de ter plantado `nome` em `mes` em cada ano do histórico da NASA.
+
+    historico: DataFrame (ano, mes 1-12, temp, umid, chuva, tmin)   normal: 12 tuplas do ano normal
+    Usa o clima de verdade de cada mês do ciclo (virando o ano quando precisa) e conta como geada
+    o mês daquele ano em que a mínima ficou ≤ 2 °C. Retorna [(ano, nota, motivos)].
+    """
+    c = CULTURAS[nome]
+    tabela = {(int(r.ano), int(r.mes) - 1): r for r in historico.itertuples()}
+    n_meses = min(c["ciclo"] + (12 if c["perene"] else 0), 12)
+    resultados = []
+    for ano in sorted({a for a, _ in tabela}):
+        clima = list(normal)
+        geada = [0.0] * 12
+        completo = True
+        for k in range(n_meses):
+            m = (mes + k) % 12
+            r = tabela.get((ano + (mes + k) // 12, m))
+            if r is None:
+                completo = False
+                break
+            clima[m] = (float(r.temp), float(r.umid), float(r.chuva))
+            if r.tmin is not None and r.tmin == r.tmin and r.tmin <= LIMITE_GEADA_ANO:
+                geada[m] = 1.0
+        if not completo:
+            continue
+        nota, motivos = avaliar_cultura(nome, mes, clima, solo, guardadas, geada)
+        motivos = [m.replace("risco de geada (100% dos anos)", "geada") for m in motivos]
+        resultados.append((ano, nota, motivos))
+    return resultados
+
+
+# ---------------------------------------------------------------------------------------------
+# Safra + safrinha
+# ---------------------------------------------------------------------------------------------
+def mes_da_colheita(nome, mes):
+    """Mês (0-11) logo depois do fim do ciclo: quando a área fica livre para a próxima cultura."""
+    return (mes + CULTURAS[nome]["ciclo"]) % 12
+
+
+CICLO_MAX_SAFRINHA = 5  # meses: 2ª safra é de ciclo curto (milho, feijão, sorgo...)
+
+
+def segunda_safra(principal, mes, clima, solo=None, guardadas=None, geada=None):
+    """Culturas anuais de ciclo curto para plantar logo depois de colher a `principal`.
+
+    Retorna (mes_plantio_2, [(cultura, nota, motivos, cabe_no_ano)]) da melhor para a pior;
+    cabe_no_ano = as duas safras somadas cabem em 12 meses.
+    """
+    m2 = mes_da_colheita(principal, mes)
+    lista = []
+    for nome, c in CULTURAS.items():
+        if c["perene"] or nome == principal or c["ciclo"] > CICLO_MAX_SAFRINHA:
+            continue
+        nota, motivos = avaliar_cultura(nome, m2, clima, solo, guardadas, geada)
+        cabe = CULTURAS[principal]["ciclo"] + c["ciclo"] <= 12
+        lista.append((nome, nota, motivos, cabe))
+    lista.sort(key=lambda x: (x[3], x[1]), reverse=True)
+    return m2, lista

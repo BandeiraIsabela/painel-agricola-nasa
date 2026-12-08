@@ -118,3 +118,25 @@ def rotulo_risco(risco):
 
 def cor_risco(risco):
     return {20: "#2e9e44", 30: "#f2c230", 40: "#e8833a"}.get(risco, "#d64541")
+
+
+def risco_na_data(riscos, data):
+    """Risco (20/30/40) do decêndio da data (dias 1-10, 11-20, 21-fim), ou 0 se não indicado."""
+    dec = (data.month - 1) * 3 + min((data.day - 1) // 10, 2)
+    return riscos[dec] * 10 if riscos[dec] else 0
+
+
+def selo_seguro(risco):
+    """(classe CSS, texto curto, explicação) sobre seguro rural e crédito, ou None se não há ZARC.
+
+    risco: 20/30/40 = dentro da janela do ZARC; 0 = fora; None = cultura não zoneada aqui.
+    """
+    if risco is None:
+        return None
+    if risco:
+        return ("seguro-ok", "Dentro do ZARC: Proagro e seguro com subsídio",
+                "Plantando nesta janela, a lavoura pode ter Proagro, seguro rural com subvenção do governo "
+                "(PSR) e crédito de custeio nas regras oficiais.")
+    return ("seguro-nao", "Fora do ZARC: sem Proagro nem seguro com subsídio",
+            "Fora da janela do ZARC a lavoura perde o acesso ao Proagro e à subvenção do seguro rural, e o "
+            "banco pode negar o crédito de custeio.")

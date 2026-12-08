@@ -6,10 +6,12 @@ Painel em **Python + Streamlit** com mapa 2D que ajuda o agricultor a decidir **
 |---|---|
 | 🛰️ **NASA POWER** | Temperatura, umidade, chuva e temperatura mínima de qualquer ponto do planeta (médias e histórico mês a mês desde 1981), umidade do solo nas raízes e dados para estimar a evaporação |
 | 📡 **ECMWF SEAS5** (via Open-Meteo) | Previsão de chuva e temperatura para os próximos ~6 meses |
+| 🌦️ **Open-Meteo** (previsão do tempo) | Chuva, temperatura e umidade do solo dia a dia: 7 dias atrás e 16 à frente |
 | 🌊 **NOAA (índice ONI)** | Se o ano é de El Niño, La Niña ou neutro, e a situação atual do Pacífico |
 | 🟫 **ISRIC SoilGrids** | Tipo de solo (argila, areia, silte), pH e matéria orgânica, em mapa mundial de 250 m |
 | 🏛️ **ZARC – MAPA/Embrapa** | Zoneamento oficial: janelas de plantio e risco de perda por município (exigido para o Proagro e o crédito rural) |
-| 📊 **IBGE** | Produtividade e área colhida de cada lavoura por município (Produção Agrícola Municipal) e contornos dos municípios |
+| 📊 **IBGE** | Produtividade, área colhida e valor da produção de cada lavoura por município (Produção Agrícola Municipal) e contornos dos municípios |
+| 💰 **Conab** | Custo de produção por hectare (dados abertos, por cultura e estado) |
 | 🌿 **NASA MODIS** | NDVI: o quanto a vegetação está verde, medido por satélite a cada 16 dias (pixel de 250 m) |
 | 🗺️ **OpenStreetMap** | Busca por cidade, descoberta do município (código IBGE) e mapa de ruas |
 
@@ -33,17 +35,22 @@ Foi feito para ser **simples**: o agricultor marca o local, escolhe o mês e o p
    - 🌦️ **Clima e solo**: as 5 melhores entre **31 culturas** (grãos, hortaliças, frutas e perenes). Cada card mostra o ciclo, os motivos ("pouca chuva (irrigar) em jul, ago", "risco de geada (30% dos anos) em jul", "solo ácido (corrigir com calcário)"...), o risco no ZARC e a **produtividade real do município** no IBGE.
    - 🏛️ **Zoneamento oficial (ZARC)**: culturas com plantio indicado no município naquele mês, com o **risco de perda** (20%, 30% ou 40%) e as datas. Dá para filtrar por sequeiro ou irrigado e por tipo de solo, que já vem preenchido com o que o SoilGrids encontrou.
    - 🗺️ **Mapa pintado**, em dois modos: **aptidão pelo clima** (quadrados de ~50 km) ou **ZARC** (cada município do estado pintado pelo risco oficial).
-   - 📅 **Calendário de plantio**: nota de plantar em cada mês do ano, pelo clima e solo e pelo ZARC.
-   - 🟫 **Solo, água e geada**: composição do solo, balanço de chuva × evaporação, chance de geada em cada mês e um formulário para **digitar a análise de solo** da propriedade.
-   - 📊 **Produção no município**: rendimento e área colhida nos últimos 10 anos (IBGE).
-   - 🌿 **Satélite (NDVI)**: saúde da vegetação no ponto ou no centro da propriedade nos últimos 2 anos.
-   - 🌊 **Previsão e El Niño**: tabela da previsão mês a mês e comparação do clima local em anos normais, de El Niño e de La Niña.
+   - 🛡️ **Selo de seguro**: em cada cultura, se plantar naquele mês está **dentro do ZARC** (dá direito a Proagro, seguro rural com subsídio e crédito de custeio) ou fora.
+   - Abaixo, uma **cultura em foco** (começa com a mais recomendada) alimenta 8 abas, que só carregam quando abertas:
+     - 🗓️ **Plantar esta semana**: os próximos 16 dias, um a um, marcados como bom, atenção ou ruim para semear, com o motivo (solo seco, chuva forte, geada, fora do ZARC...).
+     - 📅 **Calendário e anos passados**: a nota de plantar em cada mês; **em quantos dos anos desde 1981 teria dado certo** plantar em cada mês, ano a ano e com o motivo dos anos ruins; e a janela do ZARC.
+     - 🔄 **Safra e safrinha**: depois de colher a cultura em foco, as melhores culturas para a **2ª safra**, com o ZARC e uma linha do tempo do ano da área.
+     - 💰 **Produção e lucro**: rendimento do município (IBGE) e a conta da safra (produção, receita, sobra, lucro e ponto de equilíbrio), com preço do IBGE e custo da Conab já preenchidos, e o lucro num ano ruim.
+     - 🟫 **Solo, água e geada**: composição do solo, balanço de chuva × evaporação, chance de geada em cada mês e um formulário para **digitar a análise de solo** da propriedade.
+     - 🧪 **Calagem e adubação**: dose de calcário (saturação por bases ou alumínio) e adubação de reposição convertida em adubos (fórmula NPK, ureia e cloreto de potássio), em kg/ha, total e sacos.
+     - 🌊 **Clima e previsão**: gráficos do ano, previsão mês a mês e comparação do clima em anos normais, de El Niño e de La Niña.
+     - 🌿 **Satélite (NDVI)**: saúde da vegetação no ponto ou no centro da propriedade nos últimos 2 anos.
 5. **Ações**:
    - 📄 **Relatório em PDF** da recomendação, para levar ao agrônomo ou ao banco;
    - 🔖 **Salvar a propriedade** (local, contorno e análise de solo), guardada só neste computador;
    - 🔗 **Link compartilhável**, que abre o painel no mesmo local e mês.
 
-O layout se ajusta ao **celular**: indicadores em 2 colunas e calendário em 4.
+O layout se ajusta ao **celular**: indicadores em 2 colunas e calendário em 4. No celular o painel abre em **modo leve** (dá para ligar ou desligar na barra lateral): o mapa e os mini-gráficos só carregam quando o agricultor pede, para gastar menos internet.
 
 ### 📍 Cobertura
 - **Clima, previsão, El Niño e geada**: qualquer ponto do mundo (resolução de cerca de 50 km).
@@ -109,7 +116,7 @@ painel-agricola-nasa/
 ├── app.py              # tela do painel (Streamlit)
 ├── estilo.css          # visual: cabeçalho, cards, calendário e ajustes para celular
 ├── .streamlit/config.toml  # tema (cores e fontes)
-├── culturas.py         # 31 culturas: faixas de clima, pH, solo, ciclo, geada e a nota
+├── culturas.py         # 31 culturas: faixas, a nota, o teste nos anos passados e a 2ª safra
 ├── nasa.py             # NASA POWER (ponto, histórico, região, geada), previsão ECMWF e busca de cidades
 ├── enso.py             # El Niño / La Niña (índice ONI da NOAA)
 ├── solo.py             # solo (SoilGrids), água no solo e evaporação (NASA)
@@ -117,6 +124,9 @@ painel-agricola-nasa/
 ├── preparar_zarc.py    # baixa e resume a Tábua de Risco do MAPA
 ├── ibge.py             # produtividade por município (SIDRA) e contornos dos municípios
 ├── satelite.py         # NDVI do MODIS (NASA)
+├── tempo.py            # previsão do tempo de 16 dias e os dias bons para semear
+├── economia.py         # custo de produção (Conab), receita, sobra e lucro
+├── fertilidade.py      # calagem e adubação de reposição
 ├── relatorio.py        # relatório em PDF (gerado sem bibliotecas extras)
 ├── propriedades.py     # propriedades salvas (dados/minhas_propriedades.json, fora do Git)
 ├── propriedade.py      # área, perímetro e contorno da propriedade
@@ -130,7 +140,7 @@ painel-agricola-nasa/
 
 **Nota de cada cultura (0 a 100%):**
 - **Ciclo inteiro**: a nota olha todos os meses em que a lavoura fica no campo depois do plantio (milho ~5 meses, feijão ~3...). O mês do plantio vale o dobro. Nas **perenes** (café, frutas, cana), metade da nota é o pegamento da muda e metade é o **ano inteiro**, porque a planta passa por todas as estações.
-- **Clima**: cada cultura tem uma faixa ideal de temperatura, umidade e água por mês (`culturas.py`). Dentro da faixa a nota é 100%, e ela cai quanto mais longe da faixa. Falta de água pesa na proporção do que falta.
+- **Clima**: cada cultura tem uma faixa ideal de temperatura, umidade e água por mês (`culturas.py`). Dentro da faixa a nota é 100%, e ela cai quanto mais longe da faixa. Falta de água pesa na proporção do que falta; chuva acima da faixa pesa a metade disso (solo drenado escoa o excesso).
 - **Água no solo**: o solo começa o ciclo com a água guardada no mês do plantio, a lavoura vai gastando e só a chuva repõe (um balanço simples). Assim, a água do solo não é contada duas vezes.
 - **Geada**: para culturas sensíveis, a chance de geada é a fração dos anos (desde 1981) em que a temperatura mínima do mês ficou ≤ 2 °C. Ela reduz a nota.
 - **Solo**: −10% por ponto de pH fora da faixa (no máximo −20%, porque o calcário corrige) e −10% se o tipo de solo não é o preferido.
@@ -152,6 +162,18 @@ painel-agricola-nasa/
 
 **Produtividade (IBGE):** rendimento médio (kg/ha) e área colhida da Produção Agrícola Municipal, tabelas 1612 (lavouras temporárias) e 1613 (permanentes). Para grãos e café, também em sacas de 60 kg.
 
+**Plantar esta semana:** um dia é **bom** para semear quando choveu pelo menos 20 mm nos 5 dias antes (solo úmido), não há chuva forte (≥ 30 mm) no dia nem no seguinte, a previsão traz pelo menos 10 mm na semana seguinte, não há geada nos 3 dias seguintes, a temperatura está na faixa da cultura e a data está na janela do ZARC (por decêndio). Faltando uma condição leve, vira **atenção**; uma grave, **ruim**.
+
+**Anos passados:** para cada ano desde 1981, a nota usa o clima de verdade de cada mês do ciclo daquele ano (virando o ano quando precisa) e a geada que realmente aconteceu (mínima ≤ 2 °C). "Deu certo" = nota ≥ 60% (Boa ou Ótima). A água guardada no solo e o solo são os de um ano médio.
+
+**Safra e safrinha:** a 2ª safra começa no mês seguinte ao fim do ciclo da 1ª e é avaliada como na recomendação principal, mas só entram as culturas anuais cujo ciclo cabe no ano junto com a 1ª.
+
+**Produção e lucro:** produtividade = média dos últimos 5 anos do município (IBGE); preço = valor da produção ÷ quantidade produzida no último ano do IBGE (preço médio recebido pelo produtor); custo = Conab, levantamento mais recente do mesmo estado (ou a mediana do Brasil quando o estado não tem). **Sobra da safra** = receita − custo variável; **lucro** = receita − custo total (que inclui depreciação, terra e capital); **ponto de equilíbrio** = custo total ÷ preço. Todos os números podem ser trocados pelos da fazenda.
+
+**Calagem:** saturação por bases, NC (t/ha) = CTC × (V2 − V1) ÷ PRNT, com V2 de referência por cultura (Boletim 100 IAC / Embrapa); ou alumínio, NC = Y × Al + (X − Ca − Mg), com Y = 1, 2 ou 3 conforme a textura e X = 2 (3 para café), corrigido pelo PRNT. Para 0 a 40 cm, a dose dobra.
+
+**Adubação de reposição:** devolve o que a colheita leva embora (kg de N, P₂O₅ e K₂O por tonelada, médias Embrapa/IPNI) × produtividade esperada; com teor baixo no laudo a dose de P e K sobe 50%, médio 20% e alto cai pela metade. A fórmula NPK cobre o fósforo no plantio; ureia e cloreto de potássio completam o N e o K.
+
 **Área da propriedade:** os pontos são projetados num plano local em metros e a área sai pela fórmula do laço (*shoelace*). O resultado é preciso para o tamanho de fazendas.
 
 ---
@@ -162,6 +184,8 @@ painel-agricola-nasa/
 - Previsão sazonal mostra a **tendência** do mês, não o tempo de cada dia. Média de anos de El Niño ou La Niña **não é previsão**: serve como alerta.
 - Para **seguro rural e crédito**, confira a **portaria do ZARC** do seu ciclo e solo exatos.
 - A previsão da Open-Meteo é gratuita para **uso não comercial**.
+- Calagem e adubação são **contas de referência** para planejar a compra; a recomendação final depende da tabela oficial do seu estado e de um agrônomo.
+- Preço e custo mudam muito de uma fazenda para outra: use os do IBGE e da Conab como ponto de partida e troque pelos seus.
 
 ## 📚 Fontes
 - NASA POWER: <https://power.larc.nasa.gov/>
@@ -171,5 +195,7 @@ painel-agricola-nasa/
 - ZARC, Tábua de Risco (MAPA, dados abertos): <https://dados.agricultura.gov.br/dataset/tabua-de-risco-zoneamento-agricola-de-risco-climatico>
 - IBGE, Produção Agrícola Municipal (SIDRA): <https://sidra.ibge.gov.br/pesquisa/pam/tabelas> e malhas: <https://servicodados.ibge.gov.br/api/docs/malhas>
 - NASA MODIS NDVI (ORNL DAAC): <https://modis.ornl.gov/data/modis_webservice.html>
+- Open-Meteo, previsão do tempo: <https://open-meteo.com/en/docs>
+- Conab, custos de produção: <https://portaldeinformacoes.conab.gov.br/custos-de-producao.html>
 - OpenStreetMap / Nominatim: <https://nominatim.openstreetmap.org/>
 - Imagens de satélite: Esri World Imagery
