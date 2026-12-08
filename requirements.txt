@@ -1,4 +1,4 @@
-streamlit>=1.45
+streamlit>=1.67  # abas sob demanda (st.tabs on_change), botão de GPS (st.components.v2)
 streamlit-folium>=0.20
 folium>=0.16
 pandas>=2.0
